@@ -12,7 +12,7 @@ import { WebSocketServer } from "ws";
 import { config, integrationStatus } from "./config.js";
 import { getAgent, setAgent } from "./agent/persona.js";
 import { placeCall, buildStreamTwiml } from "./services/twilio.js";
-import { speechToText, textToSpeechPcm } from "./services/sarvam.js";
+import { speechToText, textToSpeechPcm, ensureHindi } from "./services/sarvam.js";
 import { generateReply } from "./services/gemini.js";
 import { pcm16ToWav } from "./audio/mulaw.js";
 import { handleMediaStream } from "./call/mediaStream.js";
@@ -101,14 +101,15 @@ app.post("/api/web-demo", async (req, res) => {
 app.get("/api/web-demo/greeting", async (_req, res) => {
   try {
     const agent = getAgent();
-    const { pcm, sampleRate } = await textToSpeechPcm(agent.greeting, {
+    const greetingHi = await ensureHindi(agent.greeting);
+    const { pcm, sampleRate } = await textToSpeechPcm(greetingHi, {
       sampleRate: 22050,
     });
     const outWav = pcm16ToWav(pcm, sampleRate);
     res.json({
-      reply: agent.greeting,
+      reply: greetingHi,
       audioBase64: outWav.toString("base64"),
-      history: [{ role: "model", text: agent.greeting }],
+      history: [{ role: "model", text: greetingHi }],
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -57,7 +57,7 @@ function addBubble(who, text) {
   if (empty) empty.remove();
   const div = document.createElement("div");
   div.className = `bubble ${who}`;
-  const label = who === "user" ? "आप / You" : who === "agent" ? "एजेंट / Agent" : "System";
+  const label = who === "user" ? "You" : who === "agent" ? "Agent" : "System";
   div.innerHTML = `<span class="who">${label}</span>${escapeHtml(text)}`;
   transcript.appendChild(div);
   transcript.scrollTop = transcript.scrollHeight;

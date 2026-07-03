@@ -94,6 +94,46 @@ export async function textToSpeechPcm(text, opts = {}) {
   return { pcm: merged, sampleRate: outRate };
 }
 
+/**
+ * Translate text between Indian languages using Sarvam's Mayura model.
+ * @returns {Promise<string>} translated text
+ */
+export async function translate(text, from = "en-IN", to = "hi-IN") {
+  if (!config.sarvam.apiKey) throw new Error("SARVAM_API_KEY not configured");
+  const res = await fetch(`${config.sarvam.baseUrl}/translate`, {
+    method: "POST",
+    headers: { ...HEADERS(), "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: text,
+      source_language_code: from,
+      target_language_code: to,
+      model: "mayura:v1",
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Sarvam translate ${res.status}: ${body}`);
+  }
+  const data = await res.json();
+  return (data.translated_text || text).trim();
+}
+
+const DEVANAGARI = /[ऀ-ॿ]/;
+
+/**
+ * Ensure text is Hindi before it is spoken. If it's already in Devanagari it
+ * passes through untouched; if it looks like English/Latin it is translated.
+ * Lets the UI/config be written in English while speech stays Hindi.
+ */
+export async function ensureHindi(text) {
+  if (!text || DEVANAGARI.test(text)) return text;
+  try {
+    return await translate(text, "en-IN", "hi-IN");
+  } catch {
+    return text; // fall back to the original rather than failing the call
+  }
+}
+
 /** Split text on sentence boundaries so no chunk exceeds `max` chars. */
 function chunkText(text, max) {
   const clean = text.replace(/\s+/g, " ").trim();

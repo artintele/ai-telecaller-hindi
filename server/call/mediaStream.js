@@ -17,7 +17,7 @@ import {
   resamplePcm16,
   rms,
 } from "../audio/mulaw.js";
-import { speechToText, textToSpeechPcm } from "../services/sarvam.js";
+import { speechToText, textToSpeechPcm, ensureHindi } from "../services/sarvam.js";
 import { generateReply } from "../services/gemini.js";
 import { getAgent } from "../agent/persona.js";
 import { emitTranscript, emitStatus } from "./bus.js";
@@ -150,10 +150,11 @@ export function handleMediaStream(ws) {
       case "start": {
         streamSid = msg.start.streamSid;
         emitStatus("connected", `Stream ${streamSid} started`);
-        // Agent greets first.
-        history.push({ role: "model", text: agent.greeting });
-        emitTranscript("agent", agent.greeting);
-        await speak(agent.greeting);
+        // Agent greets first (greeting may be English in config -> spoken in Hindi).
+        const greetingHi = await ensureHindi(agent.greeting);
+        history.push({ role: "model", text: greetingHi });
+        emitTranscript("agent", greetingHi);
+        await speak(greetingHi);
         break;
       }
 
