@@ -4,15 +4,31 @@
 // ─────────────────────────────────────────────────────────────
 import { config } from "../config.js";
 
+// Appended to EVERY system prompt so the agent always speaks Hindi, no matter
+// what language the persona/script is written in. This lets you write the
+// context in plain English and still get flawless spoken Hindi.
+const HINDI_OUTPUT_DIRECTIVE = `
+
+## OUTPUT LANGUAGE — NON-NEGOTIABLE
+Whatever language these instructions are written in, you MUST always reply to the
+caller in natural, conversational Hindi written in Devanagari script.
+- Never reply in full English sentences. Common English loan-words that Hindi
+  speakers actually use (e.g. "plan", "offer", "OK") are fine inside a Hindi sentence.
+- Speak the way a real person speaks on the phone: short, warm, 1–2 sentences.
+- Write numbers as Hindi words for correct pronunciation (e.g. "पाँच सौ रुपये").
+- No emojis, markdown, bullet points, or symbols — your text is converted to speech.`;
+
 /**
  * Generate the agent's next reply.
  * @param {object} params
- * @param {string} params.systemPrompt  persona / script (Hindi telecaller)
+ * @param {string} params.systemPrompt  persona / script (any language; may be English)
  * @param {Array<{role:'user'|'model', text:string}>} params.history
- * @returns {Promise<string>} reply text (Hindi)
+ * @returns {Promise<string>} reply text (always Hindi)
  */
 export async function generateReply({ systemPrompt, history }) {
   if (!config.gemini.apiKey) throw new Error("GEMINI_API_KEY not configured");
+
+  const effectivePrompt = (systemPrompt || "") + HINDI_OUTPUT_DIRECTIVE;
 
   const contents = history.map((m) => ({
     role: m.role,
@@ -25,7 +41,7 @@ export async function generateReply({ systemPrompt, history }) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
+      systemInstruction: { parts: [{ text: effectivePrompt }] },
       contents,
       generationConfig: {
         temperature: 0.7,
