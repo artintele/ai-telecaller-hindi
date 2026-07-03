@@ -67,7 +67,7 @@ export async function textToSpeechPcm(text, opts = {}) {
       body: JSON.stringify({
         text: chunk,
         target_language_code: languageCode,
-        speaker: config.sarvam.speaker,
+        speaker: getModels().speaker,
         model: getModels().tts,
         speech_sample_rate: sampleRate,
         enable_preprocessing: true,

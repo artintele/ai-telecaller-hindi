@@ -27,23 +27,35 @@ async function loadHealth() {
 }
 
 // ---------- Sarvam model switcher ----------
+function makeField(label, key, options, selected) {
+  const opts = options
+    .map((o) => `<option value="${o}" ${o === selected ? "selected" : ""}>${o}</option>`)
+    .join("");
+  return `<div class="model-field"><label>${label}</label><select data-key="${key}">${opts}</select></div>`;
+}
+
 async function loadModels() {
   try {
-    const { available, current } = await (await fetch("/api/models")).json();
+    const { available, speakerOptions, current } = await (
+      await fetch("/api/models")
+    ).json();
     const row = $("modelRow");
-    row.innerHTML = "";
-    for (const key of Object.keys(available)) {
-      const field = document.createElement("div");
-      field.className = "model-field";
-      const opts = available[key].options
-        .map(
-          (o) =>
-            `<option value="${o}" ${o === current[key] ? "selected" : ""}>${o}</option>`
-        )
-        .join("");
-      field.innerHTML = `<label>${available[key].label}</label><select data-key="${key}">${opts}</select>`;
-      row.appendChild(field);
-    }
+    row.innerHTML =
+      makeField(available.stt.label, "stt", available.stt.options, current.stt) +
+      makeField(available.tts.label, "tts", available.tts.options, current.tts) +
+      makeField(
+        `Voice · ${current.tts.startsWith("bulbul:v3") ? "v3" : "v2"} (${speakerOptions.length})`,
+        "speaker",
+        speakerOptions,
+        current.speaker
+      ) +
+      makeField(
+        available.translate.label,
+        "translate",
+        available.translate.options,
+        current.translate
+      );
+
     row.querySelectorAll("select").forEach((sel) => {
       sel.onchange = async () => {
         await fetch("/api/models", {
@@ -55,6 +67,8 @@ async function loadModels() {
         n.textContent = `✓ now using ${sel.value}`;
         n.className = "note ok";
         setTimeout(() => (n.textContent = ""), 2500);
+        // Switching the TTS model changes the available voices — rebuild.
+        if (sel.dataset.key === "tts") loadModels();
       };
     });
   } catch {

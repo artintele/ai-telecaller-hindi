@@ -11,7 +11,12 @@ import { WebSocketServer } from "ws";
 
 import { config, integrationStatus } from "./config.js";
 import { getAgent, setAgent } from "./agent/persona.js";
-import { AVAILABLE_MODELS, getModels, setModels } from "./models.js";
+import {
+  AVAILABLE_MODELS,
+  getModels,
+  setModels,
+  currentSpeakerOptions,
+} from "./models.js";
 import { placeCall, buildStreamTwiml } from "./services/twilio.js";
 import { speechToText, textToSpeechPcm, ensureHindi } from "./services/sarvam.js";
 import { generateReply } from "./services/gemini.js";
@@ -32,10 +37,19 @@ app.get("/api/health", (_req, res) => {
 
 // ── Sarvam model versions (view / switch live from dashboard) ──
 app.get("/api/models", (_req, res) => {
-  res.json({ available: AVAILABLE_MODELS, current: getModels() });
+  res.json({
+    available: AVAILABLE_MODELS,
+    speakerOptions: currentSpeakerOptions(),
+    current: getModels(),
+  });
 });
 app.post("/api/models", (req, res) => {
-  res.json({ available: AVAILABLE_MODELS, current: setModels(req.body || {}) });
+  const current = setModels(req.body || {});
+  res.json({
+    available: AVAILABLE_MODELS,
+    speakerOptions: currentSpeakerOptions(),
+    current,
+  });
 });
 
 // ── Agent persona (view / edit from dashboard) ──

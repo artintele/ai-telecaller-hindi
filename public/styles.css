@@ -164,13 +164,8 @@ select:focus {
 }
 .model-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 12px;
-}
-@media (max-width: 700px) {
-  .model-row {
-    grid-template-columns: 1fr;
-  }
 }
 .model-field label {
   margin: 0 0 6px;
