@@ -26,6 +26,43 @@ async function loadHealth() {
   }
 }
 
+// ---------- Sarvam model switcher ----------
+async function loadModels() {
+  try {
+    const { available, current } = await (await fetch("/api/models")).json();
+    const row = $("modelRow");
+    row.innerHTML = "";
+    for (const key of Object.keys(available)) {
+      const field = document.createElement("div");
+      field.className = "model-field";
+      const opts = available[key].options
+        .map(
+          (o) =>
+            `<option value="${o}" ${o === current[key] ? "selected" : ""}>${o}</option>`
+        )
+        .join("");
+      field.innerHTML = `<label>${available[key].label}</label><select data-key="${key}">${opts}</select>`;
+      row.appendChild(field);
+    }
+    row.querySelectorAll("select").forEach((sel) => {
+      sel.onchange = async () => {
+        await fetch("/api/models", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [sel.dataset.key]: sel.value }),
+        });
+        const n = $("modelNote");
+        n.textContent = `✓ now using ${sel.value}`;
+        n.className = "note ok";
+        setTimeout(() => (n.textContent = ""), 2500);
+      };
+    });
+  } catch {
+    $("modelRow").innerHTML =
+      '<span class="muted small">Could not load models (is the server running?)</span>';
+  }
+}
+
 // ---------- Agent config ----------
 async function loadAgent() {
   const a = await (await fetch("/api/agent")).json();
@@ -323,4 +360,5 @@ function playBase64Wav(b64) {
 // ---------- Init ----------
 loadHealth();
 loadAgent();
+loadModels();
 setInterval(loadHealth, 20000);

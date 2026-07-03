@@ -6,6 +6,7 @@
 // Docs: https://docs.sarvam.ai
 // ─────────────────────────────────────────────────────────────
 import { config } from "../config.js";
+import { getModels } from "../models.js";
 
 const HEADERS = () => ({ "api-subscription-key": config.sarvam.apiKey });
 
@@ -24,7 +25,7 @@ export async function speechToText(wavBuffer, languageCode = "hi-IN") {
     new Blob([wavBuffer], { type: "audio/wav" }),
     "audio.wav"
   );
-  form.append("model", config.sarvam.sttModel);
+  form.append("model", getModels().stt);
   form.append("language_code", languageCode);
 
   const res = await fetch(`${config.sarvam.baseUrl}/speech-to-text`, {
@@ -67,7 +68,7 @@ export async function textToSpeechPcm(text, opts = {}) {
         text: chunk,
         target_language_code: languageCode,
         speaker: config.sarvam.speaker,
-        model: config.sarvam.ttsModel,
+        model: getModels().tts,
         speech_sample_rate: sampleRate,
         enable_preprocessing: true,
       }),
@@ -107,7 +108,7 @@ export async function translate(text, from = "en-IN", to = "hi-IN") {
       input: text,
       source_language_code: from,
       target_language_code: to,
-      model: "mayura:v1",
+      model: getModels().translate,
     }),
   });
   if (!res.ok) {

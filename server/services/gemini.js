@@ -11,10 +11,12 @@ const HINDI_OUTPUT_DIRECTIVE = `
 
 ## OUTPUT LANGUAGE — NON-NEGOTIABLE
 Whatever language these instructions are written in, you MUST always reply to the
-caller in natural, conversational Hindi written in Devanagari script.
+caller in warm, casual, everyday spoken Hindi (bol-chaal ki Hindi) written in
+Devanagari script — friendly and relaxed, never formal, literary, or robotic.
 - Never reply in full English sentences. Common English loan-words that Hindi
-  speakers actually use (e.g. "plan", "offer", "OK") are fine inside a Hindi sentence.
-- Speak the way a real person speaks on the phone: short, warm, 1–2 sentences.
+  speakers actually use (e.g. "plan", "offer", "OK", "sir") are fine inside a Hindi sentence.
+- Sound like a real, easy-going person on the phone: short, warm, 1–2 sentences.
+- Natural conversational fillers are good ("अच्छा", "हाँ जी", "अरे वाह", "कोई बात नहीं").
 - Write numbers as Hindi words for correct pronunciation (e.g. "पाँच सौ रुपये").
 - No emojis, markdown, bullet points, or symbols — your text is converted to speech.`;
 
@@ -44,7 +46,7 @@ export async function generateReply({ systemPrompt, history }) {
       systemInstruction: { parts: [{ text: effectivePrompt }] },
       contents,
       generationConfig: {
-        temperature: 0.7,
+        temperature: 0.85, // a bit higher for a looser, more casual tone
         maxOutputTokens: 256, // keep replies short & phone-friendly
         topP: 0.95,
       },
