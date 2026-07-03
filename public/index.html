@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Telecaller · हिंदी</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo">🎙️</span>
+          <div>
+            <h1>AI Telecaller</h1>
+            <p class="tag">हिंदी · Sarvam × Gemini × Twilio</p>
+          </div>
+        </div>
+        <div id="health" class="health"></div>
+      </header>
+
+      <main class="grid">
+        <!-- LEFT: agent config -->
+        <section class="card">
+          <h2>Agent</h2>
+          <label>Name / नाम</label>
+          <input id="agentName" type="text" />
+
+          <label>Greeting / अभिवादन <span class="hint">(agent speaks this first)</span></label>
+          <textarea id="agentGreeting" rows="2"></textarea>
+
+          <label>Persona &amp; script / भूमिका</label>
+          <textarea id="agentPrompt" rows="10"></textarea>
+
+          <button id="saveAgent" class="btn secondary">Save agent</button>
+          <div id="agentSaved" class="note"></div>
+        </section>
+
+        <!-- MIDDLE: web demo -->
+        <section class="card">
+          <h2>Browser demo <span class="hint">no phone needed</span></h2>
+          <p class="muted">
+            Talk in Hindi and hear the agent reply. Full pipeline:
+            Sarvam STT → Gemini → Sarvam TTS.
+          </p>
+          <div class="demo-controls">
+            <button id="startDemo" class="btn">▶ Start call</button>
+            <button id="micBtn" class="btn mic" disabled>🎤 Hold to talk</button>
+            <button id="endDemo" class="btn ghost" disabled>End</button>
+          </div>
+          <div id="demoStatus" class="status-pill">idle</div>
+          <audio id="player" hidden></audio>
+        </section>
+
+        <!-- RIGHT: phone call -->
+        <section class="card">
+          <h2>Phone call <span class="hint">real Twilio call</span></h2>
+          <label>Call this number / E.164</label>
+          <input id="toNumber" type="text" placeholder="+9198XXXXXXXX" />
+          <button id="callBtn" class="btn">📞 Place call</button>
+          <div id="callResult" class="note"></div>
+          <p class="muted small">
+            Requires <code>PUBLIC_URL</code> (ngrok) set in <code>.env</code> so
+            Twilio can reach this server.
+          </p>
+        </section>
+      </main>
+
+      <!-- Live transcript -->
+      <section class="card transcript-card">
+        <div class="transcript-head">
+          <h2>Live transcript / बातचीत</h2>
+          <button id="clearLog" class="btn ghost small">Clear</button>
+        </div>
+        <div id="transcript" class="transcript"></div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

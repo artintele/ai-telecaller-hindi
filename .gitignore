@@ -1,0 +1,22 @@
+# Secrets — NEVER commit real credentials
+.env
+.env.local
+*.pem
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Recordings / temp audio
+recordings/
+*.wav
+*.mp3
+tmp/

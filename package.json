@@ -1,0 +1,28 @@
+{
+  "name": "ai-telecaller-hindi",
+  "version": "1.0.0",
+  "description": "AI telecaller optimized for flawless Hindi — Sarvam (STT/TTS) + Gemini (brain) + Twilio (telephony)",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "keywords": [
+    "ai",
+    "telecaller",
+    "hindi",
+    "sarvam",
+    "gemini",
+    "twilio",
+    "voice-ai"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "twilio": "^5.3.0",
+    "ws": "^8.18.0"
+  }
+}
