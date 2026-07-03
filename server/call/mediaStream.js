@@ -33,6 +33,7 @@ export function handleMediaStream(ws) {
   let streamSid = null;
   const history = []; // {role:'user'|'model', text}
   const agent = getAgent();
+  const log = (...a) => console.log(`[call ${streamSid || "?"}]`, ...a);
 
   // capture state
   let listening = false;
@@ -108,13 +109,18 @@ export function handleMediaStream(ws) {
       pcm.set(f, off);
       off += f.length;
     }
+    const captureSec = (total / 8000).toFixed(1);
     reset();
 
     try {
+      const t0 = Date.now();
       const wav = pcm16ToWav(pcm, 8000);
       const { transcript } = await speechToText(wav, "hi-IN");
+      const tStt = Date.now();
+      log(`turn: captured ${captureSec}s -> STT "${transcript}" (${tStt - t0}ms)`);
 
       if (!transcript) {
+        log("STT empty — resume listening");
         processing = false;
         listening = true;
         return;
@@ -126,14 +132,18 @@ export function handleMediaStream(ws) {
         systemPrompt: agent.systemPrompt,
         history,
       });
+      const tGpt = Date.now();
+      log(`reply "${reply}" (Gemini ${tGpt - tStt}ms)`);
       history.push({ role: "model", text: reply });
       emitTranscript("agent", reply);
 
       processing = false;
       await speak(reply);
+      log(`spoke reply (TTS+send ${Date.now() - tGpt}ms) | total turn ${Date.now() - t0}ms`);
     } catch (err) {
       processing = false;
       listening = true;
+      log("ERROR in turn:", err.message);
       emitStatus("error", err.message);
     }
   }
@@ -151,10 +161,12 @@ export function handleMediaStream(ws) {
         streamSid = msg.start.streamSid;
         emitStatus("connected", `Stream ${streamSid} started`);
         // Agent greets first (greeting may be English in config -> spoken in Hindi).
+        const tg = Date.now();
         const greetingHi = await ensureHindi(agent.greeting);
         history.push({ role: "model", text: greetingHi });
         emitTranscript("agent", greetingHi);
         await speak(greetingHi);
+        log(`greeting ready+sent in ${Date.now() - tg}ms: "${greetingHi}"`);
         break;
       }
 
@@ -219,12 +231,19 @@ export function handleMediaStream(ws) {
       }
 
       case "stop": {
+        log("stream STOP (caller hung up / Twilio closed stream)");
         emitStatus("ended", "Caller hung up / stream stopped");
         break;
       }
     }
   });
 
-  ws.on("close", () => emitStatus("closed", "WebSocket closed"));
-  ws.on("error", (e) => emitStatus("error", `WS error: ${e.message}`));
+  ws.on("close", () => {
+    log("WebSocket closed");
+    emitStatus("closed", "WebSocket closed");
+  });
+  ws.on("error", (e) => {
+    log("WS error:", e.message);
+    emitStatus("error", `WS error: ${e.message}`);
+  });
 }

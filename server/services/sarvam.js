@@ -120,16 +120,22 @@ export async function translate(text, from = "en-IN", to = "hi-IN") {
 }
 
 const DEVANAGARI = /[ऀ-ॿ]/;
+const hindiCache = new Map(); // memoize translations of fixed phrases (e.g. greeting)
 
 /**
  * Ensure text is Hindi before it is spoken. If it's already in Devanagari it
  * passes through untouched; if it looks like English/Latin it is translated.
- * Lets the UI/config be written in English while speech stays Hindi.
+ * Results are cached so a fixed greeting is translated only once (no per-call
+ * cold-start latency). Lets the UI/config be written in English while speech
+ * stays Hindi.
  */
 export async function ensureHindi(text) {
   if (!text || DEVANAGARI.test(text)) return text;
+  if (hindiCache.has(text)) return hindiCache.get(text);
   try {
-    return await translate(text, "en-IN", "hi-IN");
+    const hi = await translate(text, "en-IN", "hi-IN");
+    hindiCache.set(text, hi);
+    return hi;
   } catch {
     return text; // fall back to the original rather than failing the call
   }

@@ -163,4 +163,11 @@ server.listen(config.port, () => {
   console.log(`     Twilio (calls)  : ${s.twilio ? "✅" : "❌ missing Twilio creds"}`);
   console.log(`     Public URL      : ${s.publicUrl ? config.publicUrl : "❌ set PUBLIC_URL for phone calls"}`);
   console.log("");
+
+  // Pre-warm the greeting translation so the first call has no cold-start delay.
+  if (s.sarvam) {
+    ensureHindi(getAgent().greeting)
+      .then((hi) => console.log(`   Greeting pre-warmed: "${hi}"\n`))
+      .catch(() => {});
+  }
 });
