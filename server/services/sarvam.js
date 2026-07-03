@@ -55,6 +55,7 @@ export async function textToSpeechPcm(text, opts = {}) {
   if (!config.sarvam.apiKey) throw new Error("SARVAM_API_KEY not configured");
   const sampleRate = opts.sampleRate || 8000;
   const languageCode = opts.languageCode || "hi-IN";
+  const signal = opts.signal; // abort in-flight synthesis on barge-in
 
   const chunks = chunkText(text, 450);
   const pcmParts = [];
@@ -64,6 +65,7 @@ export async function textToSpeechPcm(text, opts = {}) {
     const res = await fetch(`${config.sarvam.baseUrl}/text-to-speech`, {
       method: "POST",
       headers: { ...HEADERS(), "Content-Type": "application/json" },
+      signal,
       body: JSON.stringify({
         text: chunk,
         target_language_code: languageCode,

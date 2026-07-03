@@ -76,9 +76,9 @@ app.post("/api/call", async (req, res) => {
 });
 
 // ── Twilio webhook: return TwiML that connects audio to /media WS ──
-const twimlHandler = (_req, res) => {
+const twimlHandler = (req, res) => {
   try {
-    res.type("text/xml").send(buildStreamTwiml());
+    res.type("text/xml").send(buildStreamTwiml(req));
   } catch (err) {
     res.status(500).send(err.message);
   }

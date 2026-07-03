@@ -40,9 +40,17 @@ export async function placeCall(to) {
 /**
  * Build the TwiML that bridges the call audio into our WebSocket.
  * We use <Connect><Stream> for bidirectional 8kHz μ-law media.
+ *
+ * The WS host is taken from the incoming request's Host header when available,
+ * so the stream URL always matches whatever public host Twilio actually used to
+ * reach us — no dependency on PUBLIC_URL being in sync with the live tunnel.
+ * Falls back to PUBLIC_URL if there's no request (e.g. a manual call).
+ * @param {import('http').IncomingMessage} [req]
  */
-export function buildStreamTwiml() {
-  const wsUrl = `${config.publicUrl.replace(/^http/, "ws")}/media`;
+export function buildStreamTwiml(req) {
+  const host = req?.headers?.host;
+  const base = host ? `wss://${host}` : config.publicUrl.replace(/^http/, "ws");
+  const wsUrl = `${base}/media`;
   const response = new twilio.twiml.VoiceResponse();
   const connect = response.connect();
   connect.stream({ url: wsUrl });
